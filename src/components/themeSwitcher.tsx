@@ -15,14 +15,11 @@ const getPrefersDarkMode = () => {
   );
 };
 
-const ALTERNATE_THEME = getPrefersDarkMode() ? LIGHT_THEME : DARK_THEME;
-
+// "Alternate" is the theme the system does not prefer. With nothing stored the system
+// preference stands, and globals.css applies that one without any help from here.
 const alternateThemeInUse = () => {
   const fromLocalStorage = localStorage.getItem('saldoAlternateTheme');
-  if (fromLocalStorage) {
-    return JSON.parse(fromLocalStorage) as boolean;
-  }
-  return getPrefersDarkMode();
+  return fromLocalStorage ? (JSON.parse(fromLocalStorage) as boolean) : false;
 };
 export default function ThemeSwitcher({ className }: { className: string }) {
   const [mounted, setMounted] = useState<boolean>();
@@ -38,6 +35,7 @@ export default function ThemeSwitcher({ className }: { className: string }) {
     return <label className={`${className} loading loading-spinner`}></label>;
   }
 
+  const themeToSwitchTo = getPrefersDarkMode() ? LIGHT_THEME : DARK_THEME;
   const initTheme = alternateThemeInUse();
   if (alternateTheme !== initTheme) {
     setAlternateTheme(initTheme);
@@ -54,7 +52,7 @@ export default function ThemeSwitcher({ className }: { className: string }) {
         type="checkbox"
         className="theme-controller"
         checked={initTheme}
-        value={ALTERNATE_THEME}
+        value={themeToSwitchTo}
         onChange={() => {
           localStorage.setItem(
             'saldoAlternateTheme',
@@ -63,7 +61,7 @@ export default function ThemeSwitcher({ className }: { className: string }) {
           setAlternateTheme(!alternateTheme);
         }}
       />
-      {ALTERNATE_THEME === LIGHT_THEME ? (
+      {themeToSwitchTo === LIGHT_THEME ? (
         <>
           <MdOutlineLightMode className={`${className} swap-on`} />
           <MdOutlineDarkMode className={`${className} swap-off`} />

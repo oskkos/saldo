@@ -45,11 +45,15 @@ afterEach(() => {
 const toggle = () => screen.getByRole('checkbox');
 
 describe('ThemeSwitcher', () => {
-  it('starts from the system preference when nothing is stored', () => {
+  // Unchecked means "whatever the system prefers", which the stylesheet applies on its
+  // own; checking the box applies the theme in its value. Both halves matter: a checked
+  // box on a dark device would force the light theme.
+  it('follows a light system preference when nothing is stored', () => {
     render(<ThemeSwitcher className="icon" />);
 
     expect(screen.getByTitle('Light/dark mode')).toBeInTheDocument();
     expect(toggle()).not.toBeChecked();
+    expect(toggle()).toHaveAttribute('value', 'dark');
   });
 
   it('follows a dark system preference when nothing is stored', () => {
@@ -57,7 +61,8 @@ describe('ThemeSwitcher', () => {
 
     render(<ThemeSwitcher className="icon" />);
 
-    expect(toggle()).toBeChecked();
+    expect(toggle()).not.toBeChecked();
+    expect(toggle()).toHaveAttribute('value', 'light');
   });
 
   it('works where the media query is unavailable', () => {
@@ -80,11 +85,12 @@ describe('ThemeSwitcher', () => {
 
   it('lets a stored choice override the system preference', () => {
     setPrefersDark(true);
-    localStorage.setItem('saldoAlternateTheme', 'false');
+    localStorage.setItem('saldoAlternateTheme', 'true');
 
     render(<ThemeSwitcher className="icon" />);
 
-    expect(toggle()).not.toBeChecked();
+    expect(toggle()).toBeChecked();
+    expect(toggle()).toHaveAttribute('value', 'light');
   });
 
   it('remembers the choice when switched', async () => {
